@@ -1,0 +1,6 @@
+management:
+  server:
+    port: 0
+  health:
+    redis:
+      enabled: false

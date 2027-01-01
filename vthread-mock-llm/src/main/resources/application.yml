@@ -1,0 +1,19 @@
+server:
+  port: ${MOCK_PORT:8090}
+
+spring:
+  application:
+    name: vthread-mock-llm
+  threads:
+    virtual:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

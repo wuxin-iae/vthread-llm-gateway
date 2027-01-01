@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: vthread-dashboards
+    folder: vthread-llm-gateway
+    type: file
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards

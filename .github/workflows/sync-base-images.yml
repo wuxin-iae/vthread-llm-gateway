@@ -1,0 +1,77 @@
+name: Sync Base Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_clickhouse:
+        description: 'Also mirror clickhouse-server:25.1-alpine for the optional clickhouse profile'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Mirror Base Images to Private Registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate registry secrets
+        env:
+          REGISTRY_HOST: ${{ secrets.REGISTRY_HOST }}
+          REGISTRY_NAMESPACE: ${{ secrets.REGISTRY_NAMESPACE }}
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: |
+          if [ -z "$REGISTRY_HOST" ] || [ -z "$REGISTRY_NAMESPACE" ] || [ -z "$REGISTRY_USERNAME" ] || [ -z "$REGISTRY_PASSWORD" ]; then
+            echo "Missing one or more required secrets: REGISTRY_HOST, REGISTRY_NAMESPACE, REGISTRY_USERNAME, REGISTRY_PASSWORD" >&2
+            exit 1
+          fi
+
+      - name: Login to target registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.REGISTRY_HOST }}
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      - name: Mirror linux/amd64 images
+        env:
+          REGISTRY_HOST: ${{ secrets.REGISTRY_HOST }}
+          REGISTRY_NAMESPACE: ${{ secrets.REGISTRY_NAMESPACE }}
+          INCLUDE_CLICKHOUSE: ${{ inputs.include_clickhouse }}
+        run: |
+          set -euo pipefail
+          mirror() {
+            local src="$1"
+            local dst_name="$2"
+            local dst="${REGISTRY_HOST}/${REGISTRY_NAMESPACE}/${dst_name}"
+            echo "Mirroring ${src} -> ${dst}"
+            docker pull --platform linux/amd64 "$src"
+            docker tag "$src" "$dst"
+            docker push "$dst"
+          }
+
+          mirror "redis:7.4-alpine" "redis:7.4-alpine"
+          mirror "prom/prometheus:v3.2.1" "prometheus:v3.2.1"
+          mirror "grafana/grafana:11.5.2" "grafana:11.5.2"
+
+          if [ "$INCLUDE_CLICKHOUSE" = "true" ]; then
+            mirror "clickhouse/clickhouse-server:25.1-alpine" "clickhouse-server:25.1-alpine"
+          fi
+
+          {
+            echo "### Mirror completed"
+            echo ""
+            echo "Add these overrides to \`.env\` on your domestic China VM:"
+            echo ""
+            echo "\`\`\`dotenv"
+            echo "REDIS_IMAGE=${REGISTRY_HOST}/${REGISTRY_NAMESPACE}/redis:7.4-alpine"
+            echo "PROMETHEUS_IMAGE=${REGISTRY_HOST}/${REGISTRY_NAMESPACE}/prometheus:v3.2.1"
+            echo "GRAFANA_IMAGE=${REGISTRY_HOST}/${REGISTRY_NAMESPACE}/grafana:11.5.2"
+            if [ "$INCLUDE_CLICKHOUSE" = "true" ]; then
+              echo "CLICKHOUSE_IMAGE=${REGISTRY_HOST}/${REGISTRY_NAMESPACE}/clickhouse-server:25.1-alpine"
+            fi
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"
