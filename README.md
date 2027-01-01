@@ -35,6 +35,10 @@ On Windows PowerShell:
 
 See [AGENTS.md](AGENTS.md) for the locked architecture and the 6 non-negotiable engineering redlines enforced across every module (zero `synchronized` pinning, white-box `VtgHttpConnectionManager` SPI + `VtgWsConnectionPool`, `StreamingResponseBody` direct write, Fail-Open Redis Lua accounting, TDD, and port isolation).
 
+## Deployment & Operations
+
+See [docs/OPERATIONS.md](docs/OPERATIONS.md) for the production deployment history, CI/CD and ACR workflow explanation, rollback procedure, and day-to-day maintenance runbook.
+
 ## Roadmap
 
 - [x] **M0 (Part 1)**: Repository scaffold, `AGENTS.md` constitution, 4-module Maven skeleton (JDK 21 / Spring Boot 3.4.5), GitHub Actions CI
