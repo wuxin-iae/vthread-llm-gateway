@@ -15,6 +15,8 @@ services:
     build:
       context: .
       dockerfile: docker/mock-llm.Dockerfile
+    environment:
+      JAVA_TOOL_OPTIONS: ${MOCK_JAVA_OPTS:-}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/actuator/health"]
       interval: 5s
