@@ -62,3 +62,10 @@
 - Stay strictly within the `Allowed Files / Scope` declared by the assigned `Task-XX` card.
 - If a spec gap or contradiction is found, stop editing and record `SPEC_ISSUE` in `openspec/changes/<change-id>/handoffs/task-XX-report.md`.
 - Always write structured delivery receipts to `handoffs/task-XX-report.md` and address findings from `reviews/task-XX-adversarial.md` with regression tests.
+
+## Git Branch & Worktree Workflow
+
+- Protected branches: `main` (production baseline; pushing to it triggers CD) and `develop` (integration baseline). Never push directly to either, and never force-push or delete them.
+- Every development branch is cut from the latest `origin/develop` and merged back via pull request. `main` only receives release PRs from `develop` or hotfix PRs from `hotfix/*`; hotfixes must be back-merged into `develop`. Only promote `develop` after its CI and the documented release gates pass.
+- One worktree per branch/task; keep worktrees outside the repository (default sibling `<repo>-wt`). Never check out one branch in two worktrees, and never implement features in the `main` worktree.
+- Follow [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) for the complete workflow, release evidence, and parallel-worktree isolation rules (ports, Compose, `.env`, `target/`).
