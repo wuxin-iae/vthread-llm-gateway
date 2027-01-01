@@ -148,7 +148,7 @@ CD 依次执行：
 | --- | --- |
 | 仓库 / 分支 | `wuxin-iae/vthread-llm-gateway` / `main` |
 | 提交记录 | 首次提交 `bba72fd`；ACR 兼容修复 `3560d32` |
-| 最近工作流 | CI #2 success；CD #3 success；Sync Base Images #1 success |
+| 已验证工作流 | CI、CD #3、Sync Base Images #1 均 success |
 | 当前线上 tag | `sha-3560d32`（服务器 `/opt/vthread-llm-gateway/.last_good_tag`） |
 | 容器镜像来源 | 阿里云 ACR 个人版，命名空间 `vthread-gw`；真实域名见 `REGISTRY_HOST` |
 | 基础镜像 | `redis:7.4-alpine`、`prometheus:v3.2.1`、`grafana:11.5.2`（均走 ACR 私有仓库） |
