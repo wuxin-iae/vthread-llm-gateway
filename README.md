@@ -35,6 +35,10 @@ On Windows PowerShell:
 
 See [AGENTS.md](AGENTS.md) for the locked architecture and the 6 non-negotiable engineering redlines enforced across every module (zero `synchronized` pinning, white-box `VtgHttpConnectionManager` SPI + `VtgWsConnectionPool`, `StreamingResponseBody` direct write, Fail-Open Redis Lua accounting, TDD, and port isolation).
 
+## Branching & Multi-Worktree Workflow
+
+All development branches are cut from `origin/develop` and merged into `main` only after `develop` passes the release gates. Parallel development uses one Git worktree per branch/task, kept outside the repository. See [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) for the convention, CI gates, and the `scripts/worktree.ps1` helper.
+
 ## Deployment & Operations
 
 See [docs/OPERATIONS.md](docs/OPERATIONS.md) for the production deployment history, CI/CD and ACR workflow explanation, rollback procedure, and day-to-day maintenance runbook.
